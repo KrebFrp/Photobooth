@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect x="18" y="58" width="164" height="84" rx="42" fill="#fffaf2" stroke="#6b4236" stroke-width="6" transform="rotate(-6 100 100)"/>
+  <rect x="26" y="66" width="148" height="68" rx="34" fill="#ffb3cb" transform="rotate(-6 100 100)"/>
+  <text x="100" y="114" text-anchor="middle" font-family="Comic Sans MS, cursive, sans-serif" font-weight="bold" font-size="44" fill="#fffaf2" stroke="#6b4236" stroke-width="2.5" transform="rotate(-6 100 100)">xoxo</text>
+</svg>
