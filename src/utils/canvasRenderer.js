@@ -111,6 +111,26 @@ export function hitTestDecorItem(ctx, item, px, py) {
   );
 }
 
+// Composite the badge once at load time, before any user decorations.
+export function brandFrame(img, badge) {
+  if (!badge) return img;
+  const canvas = document.createElement("canvas");
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0);
+  const { x, y } = badge;
+  drawRoundedRect(ctx, x, y, 346, 90, 45);
+  ctx.fillStyle = "#a65266";
+  ctx.fill();
+  ctx.fillStyle = "#fffaf5";
+  ctx.font = 'bold 55px "Trebuchet MS", sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("KrebBooth", x + 173, y + 47, 304);
+  return canvas;
+}
+
 export function renderStripToCanvas(
   canvas,
   {

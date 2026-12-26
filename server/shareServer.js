@@ -91,7 +91,7 @@ function sendJson(res, status, payload) {
 }
 
 function renderMobileDownloadPage({ id, frameName }) {
-  const safeName = String(frameName || "JiggleDuo Photo Strip")
+  const safeName = String(frameName || "KrebBooth Photo Strip")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -102,7 +102,8 @@ function renderMobileDownloadPage({ id, frameName }) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Save Your Photo Strip - JiggleDuo</title>
+  <link rel="icon" href="/assets/logo/krebbooth.svg" />
+  <title>Save Your Photo Strip - KrebBooth</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -172,9 +173,9 @@ function renderMobileDownloadPage({ id, frameName }) {
 <body>
   <div class="card">
     <h1>✿ ${safeName} ✿</h1>
-    <p class="subtitle">Your cute photobooth strip is ready!</p>
-    <img src="/img/${id}.png" alt="JiggleDuo Photo Strip" class="strip-img" />
-    <a href="/download/${id}" download="jiggleduo-photostrip.png" class="download-btn">
+    <p class="subtitle">Your KrebBooth photo strip is ready!</p>
+    <img src="/img/${id}.png" alt="KrebBooth Photo Strip" class="strip-img" />
+    <a href="/download/${id}" download="KrebBooth-photostrip.png" class="download-btn">
       ⬇ Save Photo Strip (PNG)
     </a>
     <p class="tip">
@@ -293,7 +294,7 @@ function createShareServer(options = {}) {
           shares.set(id, {
             id,
             filePath,
-            frameName: parsed.frameName || "JiggleDuo Photo Strip",
+            frameName: parsed.frameName || "KrebBooth Photo Strip",
             createdAt: Date.now(),
           });
           cleanupOldShares();
@@ -328,7 +329,7 @@ function createShareServer(options = {}) {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
       res.end(
         renderMobileDownloadPage(
-          entry || { id, frameName: "JiggleDuo Photo Strip" }
+          entry || { id, frameName: "KrebBooth Photo Strip" }
         )
       );
       return;
@@ -358,7 +359,7 @@ function createShareServer(options = {}) {
         "Cache-Control": "public, max-age=3600",
       };
       if (isDownload) {
-        headers["Content-Disposition"] = 'attachment; filename="jiggleduo-photostrip.png"';
+        headers["Content-Disposition"] = 'attachment; filename="KrebBooth-photostrip.png"';
       }
       res.writeHead(200, headers);
       fs.createReadStream(filePath).pipe(res);
@@ -394,7 +395,7 @@ if (require.main === module) {
   const server = createShareServer({ port: DEFAULT_PORT });
   server.listen(DEFAULT_PORT, "0.0.0.0", () => {
     const lanIp = getLanIp();
-    console.log(`JiggleDuo QR Share Server listening on:`);
+    console.log(`KrebBooth QR Share Server listening on:`);
     console.log(`  Local:   http://localhost:${DEFAULT_PORT}`);
     console.log(`  Wi-Fi:   http://${lanIp}:${DEFAULT_PORT}`);
   });

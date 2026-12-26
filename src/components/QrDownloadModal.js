@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { generateQrMatrix } from "../utils/qrCode";
 
+// Preserve existing booths’ saved share server settings across the rebrand.
 const STORAGE_KEY = "jiggleduo_share_server_url";
 
 function getBuiltInServerUrl() {
@@ -104,7 +105,7 @@ export default function QrDownloadModal({
           headers,
           body: JSON.stringify({
             imageDataUrl: previewDataUrl,
-            frameName: frameName || "JiggleDuo Photo Strip",
+            frameName: frameName || "KrebBooth Photo Strip",
           }),
         });
         const data = await res.json();
@@ -191,7 +192,7 @@ export default function QrDownloadModal({
           {previewDataUrl && (
             <img
               src={previewDataUrl}
-              alt="Finished JiggleDuo strip"
+              alt="Finished KrebBooth strip"
               className="pb-qr-strip-preview"
             />
           )}

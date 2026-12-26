@@ -43,18 +43,21 @@ export const FRAME_OPTIONS = [
   },
   {
     id: "sweet",
+    badge: { x: 24, y: 2888 },
     name: "Sweet Berry",
     subtitle: "Strawberries & Daisy",
     src: "/assets/frames/heart-frame.png",
   },
   {
     id: "hugs",
+    badge: { x: 847, y: 2908 },
     name: "Hugs & Kisses",
     subtitle: "Bows & Tulips",
     src: "/assets/frames/heart-frame-2.png",
   },
   {
     id: "lovenote",
+    badge: { x: 848, y: 2907 },
     name: "Love Note",
     subtitle: "Duo Kitties & Heart",
     src: "/assets/frames/heart-frame-3.png",
@@ -123,7 +126,7 @@ export const TEXT_FONTS = [
   { id: "serif", label: "Sweet Serif", family: "Georgia, serif" },
 ];
 
-export const TEXT_PRESETS = ["besties ♥", "xoxo", "memories", "sweet day", "jiggleduo"];
+export const TEXT_PRESETS = ["besties ♥", "xoxo", "memories", "sweet day", "KrebBooth"];
 
 export const OVERLAY_EFFECTS = [
   { id: "none", label: "None" },

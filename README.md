@@ -1,4 +1,4 @@
-# JiggleDuo Cute Photobooth
+# KrebBooth
 
 A 4-cut pastel kawaii photobooth app with live camera filters, 20 cute stickers, custom captions, freehand doodle brushes, and QR code mobile downloads.
 

@@ -7,7 +7,7 @@ import {
   PALETTE_COLORS,
   STRIP_LAYOUT,
 } from "../data/photoboothConfig";
-import { hitTestDecorItem, renderStripToCanvas } from "../utils/canvasRenderer";
+import { brandFrame, hitTestDecorItem, renderStripToCanvas } from "../utils/canvasRenderer";
 import { playCountdownBeep, playShutterSound } from "../utils/sound";
 
 function formatTodayDate() {
@@ -16,6 +16,27 @@ function formatTodayDate() {
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
   return `${y}.${m}.${d}`;
+}
+
+function FrameThumbnail({ frame }) {
+  const preview = useRef(null);
+  useEffect(() => {
+    if (!frame.badge) return;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = preview.current;
+      if (!canvas) return;
+      canvas.getContext("2d").drawImage(brandFrame(img, frame.badge), 0, 0, canvas.width, canvas.height);
+    };
+    img.src = frame.src;
+    return () => { img.onload = null; };
+  }, [frame]);
+
+  return frame.badge ? (
+    <canvas ref={preview} width="400" height="1000" className="pb-frame-thumb" aria-hidden="true" />
+  ) : (
+    <img src={frame.src} alt={frame.name} className="pb-frame-thumb" />
+  );
 }
 
 export default function Photobooth() {
@@ -91,7 +112,7 @@ export default function Photobooth() {
     img.src = selectedFrame.src;
     img.onload = () => {
       if (cancelled) return;
-      frameImgRef.current = img;
+      frameImgRef.current = brandFrame(img, selectedFrame.badge);
       setFrameLoadedTick((t) => t + 1);
     };
     return () => {
@@ -554,7 +575,7 @@ export default function Photobooth() {
     if (!dataUrl) return;
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = `jiggleduo-photostrip-${Date.now()}.png`;
+    a.download = `KrebBooth-photostrip-${Date.now()}.png`;
     a.click();
   };
 
@@ -635,7 +656,7 @@ export default function Photobooth() {
               className="pb-frame-card"
               onClick={() => setSelectedFrame(frame)}
             >
-              <img src={frame.src} alt={frame.name} className="pb-frame-thumb" />
+              <FrameThumbnail frame={frame} />
               <div className="pb-frame-meta">
                 <span className="pb-frame-name">{frame.name}</span>
                 <span className="pb-frame-sub">{frame.subtitle}</span>

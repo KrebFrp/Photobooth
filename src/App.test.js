@@ -39,9 +39,9 @@ beforeEach(() => {
   }));
 });
 
-test("renders JiggleDuo Photobooth header and all 5 frames", () => {
+test("renders KrebBooth header and all 5 frames", () => {
   render(<App />);
-  expect(screen.getByText(/JiggleDuo Photobooth/i)).toBeInTheDocument();
+  expect(screen.getByText(/KrebBooth/i)).toBeInTheDocument();
   expect(screen.getByText("Sweet Berry")).toBeInTheDocument();
   expect(screen.getByText("Hugs & Kisses")).toBeInTheDocument();
   expect(screen.getByText("Love Note")).toBeInTheDocument();
