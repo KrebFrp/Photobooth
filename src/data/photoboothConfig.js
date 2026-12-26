@@ -18,12 +18,12 @@ export const STRIP_LAYOUT = {
 export const MOMENTS_LAYOUT = {
   width: 790,
   height: 930,
-  photoCount: 2,
+  photoCount: 4,
   slots: [
     { x: 210, y: 362, photoIndex: 0 },
-    { x: 1061, y: 362, photoIndex: 0 },
-    { x: 210, y: 1356, photoIndex: 1 },
-    { x: 1061, y: 1356, photoIndex: 1 },
+    { x: 1061, y: 362, photoIndex: 1 },
+    { x: 210, y: 1356, photoIndex: 2 },
+    { x: 1061, y: 1356, photoIndex: 3 },
   ],
 };
 
@@ -37,7 +37,7 @@ export const FRAME_OPTIONS = [
   {
     id: "moments",
     name: "Moments",
-    subtitle: "Youth Night · 2 shots × 2",
+    subtitle: "Youth Night · 4 shots",
     src: "/assets/frames/moments.png",
     layout: MOMENTS_LAYOUT,
   },

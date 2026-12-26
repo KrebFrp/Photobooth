@@ -278,15 +278,15 @@ test("QrDownloadModal uploads strip and renders scannable QR code", async () => 
   expect(screen.getByText("http://192.168.1.42:4000/p/test1234")).toBeInTheDocument();
 });
 
-test("Moments repeats two photos across both columns", () => {
+test("Moments places four distinct shots in reading order", () => {
   render(<App />);
   fireEvent.click(screen.getByText("Moments"));
-  expect(screen.getByText(/2-Shot Booth/i)).toBeInTheDocument();
-  expect(screen.getByText("Take Photo (1/2)")).toBeInTheDocument();
+  expect(screen.getByText(/4-Shot Booth/i)).toBeInTheDocument();
+  expect(screen.getByText("Take Photo (1/4)")).toBeInTheDocument();
 
   const ctx = document.createElement("canvas").getContext("2d");
   const canvas = { getContext: () => ctx };
-  const photos = [0, 1].map((slotIndex) => ({
+  const photos = [0, 1, 2, 3].map((slotIndex) => ({
     slotIndex, img: { width: 790, height: 930, slotIndex },
     scale: 1, offsetX: 0, offsetY: 0,
   }));
@@ -296,5 +296,5 @@ test("Moments repeats two photos across both columns", () => {
     photos,
   });
   expect(ctx.drawImage.mock.calls.slice(0, 4).map(([img, x, y]) => [img.slotIndex, x, y]))
-    .toEqual([[0, 210, 362], [0, 1061, 362], [1, 210, 1356], [1, 1061, 1356]]);
+    .toEqual([[0, 210, 362], [1, 1061, 362], [2, 210, 1356], [3, 1061, 1356]]);
 });
