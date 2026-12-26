@@ -150,7 +150,7 @@ body {
 /* Frame Picker Grid */
 .pb-frame-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(170px, 215px));
+  grid-template-columns: repeat(5, minmax(0, 205px));
   gap: 22px;
   justify-content: center;
   width: 100%;
@@ -183,6 +183,11 @@ body {
   width: 100%;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin-block: auto;
+}
+
+.pb-frame-thumb[alt="Moments"] {
+  background: #f6c1b8;
 }
 
 .pb-frame-meta {
@@ -732,6 +737,10 @@ body {
   gap: 12px;
 }
 
+.pb-preview-col.pb-wide {
+  width: min(100%, 420px);
+}
+
 .pb-canvas-card {
   width: 100%;
   background: #fff;
@@ -744,7 +753,7 @@ body {
 .pb-strip-canvas {
   width: 100%;
   height: auto;
-  aspect-ratio: 1200 / 3000;
+  aspect-ratio: auto 1200 / 3000;
   display: block;
   border-radius: 14px;
   cursor: grab;

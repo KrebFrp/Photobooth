@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 import DecoratePanel from "./components/DecoratePanel";
 import QrDownloadModal from "./components/QrDownloadModal";
-import { STICKER_OPTIONS } from "./data/photoboothConfig";
+import { MOMENTS_LAYOUT, STICKER_OPTIONS } from "./data/photoboothConfig";
 import { hitTestDecorItem, renderStripToCanvas } from "./utils/canvasRenderer";
 import { generateQrMatrix } from "./utils/qrCode";
 
@@ -39,12 +39,13 @@ beforeEach(() => {
   }));
 });
 
-test("renders JiggleDuo Photobooth header and all 4 frames", () => {
+test("renders JiggleDuo Photobooth header and all 5 frames", () => {
   render(<App />);
   expect(screen.getByText(/JiggleDuo Photobooth/i)).toBeInTheDocument();
   expect(screen.getByText("Sweet Berry")).toBeInTheDocument();
   expect(screen.getByText("Hugs & Kisses")).toBeInTheDocument();
   expect(screen.getByText("Love Note")).toBeInTheDocument();
+  expect(screen.getByText("Moments")).toBeInTheDocument();
   expect(screen.getByText("Quad Hearts")).toBeInTheDocument();
 });
 
@@ -275,4 +276,25 @@ test("QrDownloadModal uploads strip and renders scannable QR code", async () => 
     ).toBeInTheDocument();
   });
   expect(screen.getByText("http://192.168.1.42:4000/p/test1234")).toBeInTheDocument();
+});
+
+test("Moments repeats two photos across both columns", () => {
+  render(<App />);
+  fireEvent.click(screen.getByText("Moments"));
+  expect(screen.getByText(/2-Shot Booth/i)).toBeInTheDocument();
+  expect(screen.getByText("Take Photo (1/2)")).toBeInTheDocument();
+
+  const ctx = document.createElement("canvas").getContext("2d");
+  const canvas = { getContext: () => ctx };
+  const photos = [0, 1].map((slotIndex) => ({
+    slotIndex, img: { width: 790, height: 930, slotIndex },
+    scale: 1, offsetX: 0, offsetY: 0,
+  }));
+  renderStripToCanvas(canvas, {
+    frameImg: { width: 2048, height: 2650 },
+    layout: MOMENTS_LAYOUT,
+    photos,
+  });
+  expect(ctx.drawImage.mock.calls.slice(0, 4).map(([img, x, y]) => [img.slotIndex, x, y]))
+    .toEqual([[0, 210, 362], [0, 1061, 362], [1, 210, 1356], [1, 1061, 1356]]);
 });

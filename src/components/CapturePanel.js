@@ -3,6 +3,7 @@ import Webcam from "react-webcam";
 import { PHOTO_FILTERS, VIDEO_CONSTRAINTS } from "../data/photoboothConfig";
 
 export default function CapturePanel({
+  layout,
   webcamRef,
   mirrored,
   onToggleMirrored,
@@ -32,7 +33,8 @@ export default function CapturePanel({
 }) {
   const activeFilter = PHOTO_FILTERS.find((f) => f.id === filterId) || PHOTO_FILTERS[0];
   const photoCount = photos.length;
-  const canTakeMore = photoCount < 4;
+  const { photoCount: shotCount, width, height } = layout;
+  const canTakeMore = photoCount < shotCount;
   const selectedPhoto = photos.find((p) => p.slotIndex === selectedSlotIndex);
 
   return (
@@ -40,7 +42,7 @@ export default function CapturePanel({
       {/* Progress & quick toggles */}
       <div className="pb-panel-header">
         <div className="pb-slot-pills" aria-label="Photo slots">
-          {[0, 1, 2, 3].map((idx) => {
+          {Array.from({ length: shotCount }, (_, idx) => {
             const filled = photos.some((p) => p.slotIndex === idx);
             const isSelected = selectedSlotIndex === idx;
             return (
@@ -78,11 +80,12 @@ export default function CapturePanel({
       </div>
 
       {/* Webcam Frame */}
-      <div className="pb-webcam-wrap">
+      <div className="pb-webcam-wrap" style={{ aspectRatio: width / height }}>
         {!cameraError ? (
           <Webcam
             audio={false}
             ref={webcamRef}
+            forceScreenshotSourceSize
             screenshotFormat="image/png"
             videoConstraints={VIDEO_CONSTRAINTS}
             mirrored={mirrored}
@@ -96,7 +99,7 @@ export default function CapturePanel({
             <span className="pb-fallback-emoji">📷</span>
             <p className="pb-fallback-title">Camera not available</p>
             <p className="pb-fallback-desc">
-              No worries! Allow camera access or use <strong>Upload Photo</strong> below to fill your 4 slots.
+              No worries! Allow camera access or use <strong>Upload Photo</strong> below to fill your {shotCount} slots.
             </p>
           </div>
         )}
@@ -104,7 +107,7 @@ export default function CapturePanel({
         {countdown !== null && (
           <div className="pb-countdown-overlay" aria-live="polite">
             <span className="pb-countdown-number">{countdown}</span>
-            {isAutoShooting && <span className="pb-countdown-sub">Photo {photoCount + 1} of 4</span>}
+            {isAutoShooting && <span className="pb-countdown-sub">Photo {photoCount + 1} of {shotCount}</span>}
           </div>
         )}
 
@@ -182,7 +185,7 @@ export default function CapturePanel({
                   onClick={onCaptureSingle}
                   disabled={countdown !== null || Boolean(cameraError)}
                 >
-                  Take Photo ({photoCount + 1}/4)
+                  Take Photo ({photoCount + 1}/{shotCount})
                 </button>
                 <button
                   type="button"
@@ -191,7 +194,7 @@ export default function CapturePanel({
                   disabled={countdown !== null || Boolean(cameraError)}
                   title="Automatically take all remaining shots"
                 >
-                  ✦ 4-Shot Booth
+                  ✦ {shotCount}-Shot Booth
                 </button>
                 <label className="pb-btn pb-btn-secondary pb-upload-label">
                   Upload
@@ -230,7 +233,7 @@ export default function CapturePanel({
               </button>
             )}
 
-            {photoCount === 4 && (
+            {photoCount === shotCount && (
               <button
                 type="button"
                 className="pb-btn pb-btn-pink"

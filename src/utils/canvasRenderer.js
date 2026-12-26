@@ -1,4 +1,4 @@
-import { PHOTO_FILTERS, SLOTS, SLOT_HEIGHT, SLOT_WIDTH, TEXT_FONTS } from "../data/photoboothConfig";
+import { PHOTO_FILTERS, STRIP_LAYOUT, TEXT_FONTS } from "../data/photoboothConfig";
 
 const SPARKLE_OVERLAY_POINTS = [
   { x: 64, y: 120, s: 22, c: "#ffd966" },
@@ -115,6 +115,7 @@ export function renderStripToCanvas(
   canvas,
   {
     frameImg,
+    layout = STRIP_LAYOUT,
     photos,
     filterId = "normal",
     decorItems = [],
@@ -146,9 +147,10 @@ export function renderStripToCanvas(
   const supportsFilter = "filter" in ctx;
 
   // 1. Photos inside clipped slots
-  photos.forEach((p) => {
-    const slot = SLOTS[p.slotIndex];
-    if (!slot || !p.img) return;
+  const { width, height, slots } = layout;
+  slots.forEach((slot) => {
+    const p = photos.find((photo) => photo.slotIndex === slot.photoIndex);
+    if (!p?.img) return;
     const effectiveScale = p.scale * (p.zoom || 1);
     const drawW = p.img.width * effectiveScale;
     const drawH = p.img.height * effectiveScale;
@@ -157,7 +159,7 @@ export function renderStripToCanvas(
 
     ctx.save();
     ctx.beginPath();
-    ctx.rect(slot.x, slot.y, SLOT_WIDTH, SLOT_HEIGHT);
+    ctx.rect(slot.x, slot.y, width, height);
     ctx.clip();
     if (supportsFilter) {
       ctx.filter = filterCss;
@@ -174,17 +176,22 @@ export function renderStripToCanvas(
   ctx.drawImage(frameImg, 0, 0, frameWidth, frameHeight);
 
   // Subtle slot highlight during photo editing
-  if (showSelection && selectedSlotIndex !== null && SLOTS[selectedSlotIndex]) {
-    const slot = SLOTS[selectedSlotIndex];
+  if (showSelection && selectedSlotIndex !== null) {
     ctx.save();
     ctx.strokeStyle = "#ff7aa2";
     ctx.lineWidth = 8;
     ctx.setLineDash([18, 12]);
-    ctx.strokeRect(slot.x + 4, slot.y + 4, SLOT_WIDTH - 8, SLOT_HEIGHT - 8);
+    slots.forEach((slot) => {
+      if (slot.photoIndex === selectedSlotIndex) {
+        ctx.strokeRect(slot.x + 4, slot.y + 4, width - 8, height - 8);
+      }
+    });
     ctx.restore();
   }
 
   // 3. Optional border overlay effect
+  ctx.save();
+  ctx.scale(frameWidth / 1200, frameHeight / 3000);
   if (overlayEffect === "sparkles") {
     SPARKLE_OVERLAY_POINTS.forEach((pt) => drawFourPointStar(ctx, pt.x, pt.y, pt.s, pt.c));
   } else if (overlayEffect === "hearts") {
@@ -199,6 +206,8 @@ export function renderStripToCanvas(
       ctx.restore();
     });
   }
+
+  ctx.restore();
 
   // 4. Optional date stamp
   if (showDateStamp && dateText) {

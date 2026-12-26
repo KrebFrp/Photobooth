@@ -8,6 +8,25 @@ export const SLOTS = [
   { x: 123, y: 1885 },
 ];
 
+export const STRIP_LAYOUT = {
+  width: SLOT_WIDTH,
+  height: SLOT_HEIGHT,
+  slots: SLOTS.map((slot, photoIndex) => ({ ...slot, photoIndex })),
+  photoCount: SLOTS.length,
+};
+
+export const MOMENTS_LAYOUT = {
+  width: 790,
+  height: 930,
+  photoCount: 2,
+  slots: [
+    { x: 210, y: 362, photoIndex: 0 },
+    { x: 1061, y: 362, photoIndex: 0 },
+    { x: 210, y: 1356, photoIndex: 1 },
+    { x: 1061, y: 1356, photoIndex: 1 },
+  ],
+};
+
 export const VIDEO_CONSTRAINTS = {
   width: 953,
   height: 599,
@@ -15,6 +34,13 @@ export const VIDEO_CONSTRAINTS = {
 };
 
 export const FRAME_OPTIONS = [
+  {
+    id: "moments",
+    name: "Moments",
+    subtitle: "Youth Night · 2 shots × 2",
+    src: "/assets/frames/moments.png",
+    layout: MOMENTS_LAYOUT,
+  },
   {
     id: "sweet",
     name: "Sweet Berry",

@@ -5,9 +5,7 @@ import QrDownloadModal from "./QrDownloadModal";
 import {
   FRAME_OPTIONS,
   PALETTE_COLORS,
-  SLOTS,
-  SLOT_HEIGHT,
-  SLOT_WIDTH,
+  STRIP_LAYOUT,
 } from "../data/photoboothConfig";
 import { hitTestDecorItem, renderStripToCanvas } from "../utils/canvasRenderer";
 import { playCountdownBeep, playShutterSound } from "../utils/sound";
@@ -29,6 +27,8 @@ export default function Photobooth() {
 
   // Navigation & Frame
   const [selectedFrame, setSelectedFrame] = useState(null);
+  const layout = selectedFrame?.layout || STRIP_LAYOUT;
+  const { slots, width: slotWidth, height: slotHeight, photoCount: shotCount } = layout;
   const [frameLoadedTick, setFrameLoadedTick] = useState(0);
   const [mode, setMode] = useState("photo"); // "photo" | "decorate"
 
@@ -103,6 +103,7 @@ export default function Photobooth() {
   useEffect(() => {
     renderStripToCanvas(canvasRef.current, {
       frameImg: frameImgRef.current,
+      layout,
       photos,
       filterId,
       decorItems,
@@ -116,6 +117,7 @@ export default function Photobooth() {
     });
   }, [
     frameLoadedTick,
+    layout,
     photos,
     filterId,
     decorItems,
@@ -131,28 +133,28 @@ export default function Photobooth() {
 
   const addPhoto = useCallback((img) => {
     setPhotos((prev) => {
-      if (prev.length >= 4) return prev;
+      if (prev.length >= shotCount) return prev;
       const nextSlot = prev.length;
       // Cover-fit so photo always fills the slot completely
-      const scale = Math.max(SLOT_WIDTH / img.width, SLOT_HEIGHT / img.height);
+      const scale = Math.max(slotWidth / img.width, slotHeight / img.height);
       const drawW = img.width * scale;
       const drawH = img.height * scale;
-      const offsetX = (SLOT_WIDTH - drawW) / 2;
-      const offsetY = (SLOT_HEIGHT - drawH) / 2;
+      const offsetX = (slotWidth - drawW) / 2;
+      const offsetY = (slotHeight - drawH) / 2;
 
       const updated = [
         ...prev,
         { img, slotIndex: nextSlot, scale, zoom: 1, offsetX, offsetY },
       ];
 
-      if (updated.length === 4) {
+      if (updated.length === shotCount) {
         setIsAutoShooting(false);
         setSelectedSlotIndex(null);
         setMode("decorate");
       }
       return updated;
     });
-  }, []);
+  }, [shotCount, slotWidth, slotHeight]);
 
   const takePhotoNow = useCallback(() => {
     if (!webcamRef.current) return;
@@ -169,7 +171,7 @@ export default function Photobooth() {
   }, [addPhoto, soundEnabled]);
 
   const startCountdown = useCallback(() => {
-    if (countdown !== null || photos.length >= 4) return;
+    if (countdown !== null || photos.length >= shotCount) return;
 
     if (countdownSeconds === 0) {
       takePhotoNow();
@@ -192,21 +194,21 @@ export default function Photobooth() {
         playCountdownBeep(soundEnabled, current === 1);
       }
     }, 1000);
-  }, [countdown, countdownSeconds, photos.length, clearTimer, soundEnabled, takePhotoNow]);
+  }, [shotCount, countdown, countdownSeconds, photos.length, clearTimer, soundEnabled, takePhotoNow]);
 
   // Chain next shot when auto-shooting
   useEffect(() => {
-    if (!isAutoShooting || mode !== "photo" || photos.length >= 4 || countdown !== null) {
+    if (!isAutoShooting || mode !== "photo" || photos.length >= shotCount || countdown !== null) {
       return;
     }
     const timeout = setTimeout(() => {
       startCountdown();
     }, 650);
     return () => clearTimeout(timeout);
-  }, [isAutoShooting, mode, photos.length, countdown, startCountdown]);
+  }, [shotCount, isAutoShooting, mode, photos.length, countdown, startCountdown]);
 
   const handleStartAutoShoot = () => {
-    if (photos.length >= 4 || countdown !== null) return;
+    if (photos.length >= shotCount || countdown !== null) return;
     setIsAutoShooting(true);
     startCountdown();
   };
@@ -217,18 +219,22 @@ export default function Photobooth() {
     setIsAutoShooting(false);
   };
 
-  const handleUploadPhoto = (e) => {
-    const files = Array.from(e.target.files || []).slice(0, Math.max(0, 4 - photos.length));
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.src = reader.result;
-        img.onload = () => addPhoto(img);
-      };
-      reader.readAsDataURL(file);
-    });
+  const handleUploadPhoto = async (e) => {
+    const files = Array.from(e.target.files || []).slice(0, Math.max(0, shotCount - photos.length));
     e.target.value = "";
+    // Decode in selection order so the first file always fills the first row.
+    for (const file of files) {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      try {
+        await img.decode();
+        addPhoto(img);
+      } catch {
+        // Skip unreadable files and keep the remaining slots available.
+      } finally {
+        URL.revokeObjectURL(img.src);
+      }
+    }
   };
 
   const handleRedoLast = () => {
@@ -258,8 +264,8 @@ export default function Photobooth() {
         return {
           ...p,
           zoom: newZoom,
-          offsetX: Math.min(Math.max(rawX, SLOT_WIDTH - newW), 0),
-          offsetY: Math.min(Math.max(rawY, SLOT_HEIGHT - newH), 0),
+          offsetX: Math.min(Math.max(rawX, slotWidth - newW), 0),
+          offsetY: Math.min(Math.max(rawY, slotHeight - newH), 0),
         };
       })
     );
@@ -289,15 +295,15 @@ export default function Photobooth() {
     img.src = src;
     img.onload = () => {
       const id = nextIdRef.current++;
-      const slotIdx = decorItems.length % 4;
-      const baseSlot = SLOTS[slotIdx];
+      const slotIdx = decorItems.length % slots.length;
+      const baseSlot = slots[slotIdx];
       const offsetJitter = ((decorItems.length * 37) % 120) - 60;
       const newItem = {
         id,
         type: "sticker",
         img,
-        x: 600 + offsetJitter,
-        y: baseSlot.y + SLOT_HEIGHT / 2,
+        x: baseSlot.x + slotWidth / 2 + offsetJitter,
+        y: baseSlot.y + slotHeight / 2,
         size: 190,
         rotation: 0,
         flipX: false,
@@ -309,16 +315,16 @@ export default function Photobooth() {
 
   const handleAddText = ({ text, fontId, color }) => {
     const id = nextIdRef.current++;
-    const slotIdx = decorItems.length % 4;
-    const baseSlot = SLOTS[slotIdx];
+    const slotIdx = decorItems.length % slots.length;
+    const baseSlot = slots[slotIdx];
     const newItem = {
       id,
       type: "text",
       text,
       fontId,
       color,
-      x: 600,
-      y: baseSlot.y + SLOT_HEIGHT - 60,
+      x: baseSlot.x + slotWidth / 2,
+      y: baseSlot.y + slotHeight - 60,
       size: 72,
       rotation: 0,
       outline: true,
@@ -422,19 +428,20 @@ export default function Photobooth() {
     if (mode === "photo") {
       for (let i = photos.length - 1; i >= 0; i -= 1) {
         const p = photos[i];
-        const slot = SLOTS[p.slotIndex];
-        if (
-          x >= slot.x &&
-          x <= slot.x + SLOT_WIDTH &&
-          y >= slot.y &&
-          y <= slot.y + SLOT_HEIGHT
-        ) {
+        const slot = slots.find((candidate) =>
+          candidate.photoIndex === p.slotIndex &&
+          x >= candidate.x &&
+          x <= candidate.x + slotWidth &&
+          y >= candidate.y &&
+          y <= candidate.y + slotHeight
+        );
+        if (slot) {
           e.currentTarget.setPointerCapture?.(e.pointerId);
           setSelectedSlotIndex(p.slotIndex);
           setDraggingPhotoIdx(i);
           setDragOffset({
-            x: x - slot.x - p.offsetX,
-            y: y - slot.y - p.offsetY,
+            x: x - p.offsetX,
+            y: y - p.offsetY,
           });
           return;
         }
@@ -485,11 +492,10 @@ export default function Photobooth() {
       setPhotos((prev) =>
         prev.map((p, idx) => {
           if (idx !== draggingPhotoIdx) return p;
-          const slot = SLOTS[p.slotIndex];
           const w = p.img.width * p.scale * (p.zoom || 1);
           const h = p.img.height * p.scale * (p.zoom || 1);
-          const nextX = Math.min(Math.max(x - slot.x - dragOffset.x, SLOT_WIDTH - w), 0);
-          const nextY = Math.min(Math.max(y - slot.y - dragOffset.y, SLOT_HEIGHT - h), 0);
+          const nextX = Math.min(Math.max(x - dragOffset.x, slotWidth - w), 0);
+          const nextY = Math.min(Math.max(y - dragOffset.y, slotHeight - h), 0);
           return { ...p, offsetX: nextX, offsetY: nextY };
         })
       );
@@ -529,6 +535,7 @@ export default function Photobooth() {
     const exportCanvas = document.createElement("canvas");
     renderStripToCanvas(exportCanvas, {
       frameImg: frameImgRef.current,
+      layout,
       photos,
       filterId,
       decorItems,
@@ -596,7 +603,7 @@ export default function Photobooth() {
           {!selectedFrame
             ? "₊✩‧₊˚ Select a Frame ౨ৎ ˚₊✩‧₊"
             : mode === "photo"
-              ? "⋆｡‧˚ʚ Smile for 4 Shots! ɞ˚‧｡⋆"
+              ? `⋆｡‧˚ʚ Smile for ${shotCount} Shots! ɞ˚‧｡⋆`
               : ". ݁₊ ⊹ . ݁ Decorate Your Strip . ⊹ ₊ ݁."}
         </h2>
 
@@ -641,6 +648,7 @@ export default function Photobooth() {
         <div className="pb-workspace">
           {mode === "photo" ? (
             <CapturePanel
+              layout={layout}
               webcamRef={webcamRef}
               mirrored={mirrored}
               onToggleMirrored={() => setMirrored((m) => !m)}
@@ -707,7 +715,7 @@ export default function Photobooth() {
           )}
 
           {/* Strip Preview Column */}
-          <div className="pb-preview-col">
+          <div className={selectedFrame.layout ? "pb-preview-col pb-wide" : "pb-preview-col"}>
             <div className="pb-canvas-card">
               <canvas
                 ref={canvasRef}
